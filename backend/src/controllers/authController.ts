@@ -28,8 +28,8 @@ export const register = async (req: Request, res: Response): Promise<void> => {
     );
 
     const userId = (result as any).insertId;
-    const token = jwt.sign({ userId }, process.env.JWT_SECRET as string, {
-      expiresIn: process.env.JWT_EXPIRES_IN,
+    const token = jwt.sign({ userId }, process.env.JWT_SECRET!, {
+      expiresIn: "7d",
     });
 
     res.status(201).json({ token, user: { id: userId, name, email } });
@@ -63,13 +63,9 @@ export const login = async (req: Request, res: Response): Promise<void> => {
       return;
     }
 
-    const token = jwt.sign(
-      { userId: user.id },
-      process.env.JWT_SECRET as string,
-      {
-        expiresIn: process.env.JWT_EXPIRES_IN,
-      },
-    );
+    const token = jwt.sign({ userId: user.id }, process.env.JWT_SECRET!, {
+      expiresIn: "7d",
+    });
 
     res.json({
       token,
