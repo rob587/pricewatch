@@ -5,6 +5,7 @@ import dotenv from "dotenv";
 import authRoutes from "./routes/auth";
 import productRoutes from "./routes/products";
 import alertRoutes from "./routes/alerts";
+import { startCron } from "./services/cron";
 
 dotenv.config();
 
@@ -20,4 +21,9 @@ app.use("/api/alerts", alertRoutes);
 
 app.listen(PORT, () => {
   console.log(`Server aperto in http://localhost:${PORT}`);
+});
+
+app.listen(PORT, () => {
+  console.log(`Server aperto in http://localhost:${PORT}`);
+  startCron();
 });
