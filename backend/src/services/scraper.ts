@@ -50,30 +50,46 @@ export const scrapeProduct = async (url: string): Promise<ScrapedProduct> => {
 
     const data = await page.evaluate(() => {
       // 1) JSON-LD (schema.org Product): il metodo più affidabile
+
+      const findOffer = (node: any): any => {
+        if (!node || typeof node !== "object") return null;
+        if (Array.isArray(node)) {
+          for (const n of node) {
+            const r = findOffer(n);
+            if (r) return r;
+          }
+          return null;
+        }
+        if (node.offers) {
+          const offer = Array.isArray(node.offers)
+            ? node.offers[0]
+            : node.offers;
+          const price = offer?.price ?? offer?.lowPrice;
+          if (price) {
+            const img = Array.isArray(node.image) ? node.image[0] : node.image;
+            return {
+              name: node.name,
+              priceRaw: String(price),
+              image: img ?? null,
+            };
+          }
+        }
+        for (const key of Object.keys(node)) {
+          const r = findOffer(node[key]);
+          if (r) return r;
+        }
+        return null;
+      };
+
       const scripts = Array.from(
         document.querySelectorAll('script[type="application/ld+json"]'),
       );
       for (const s of scripts) {
         try {
-          const json = JSON.parse(s.textContent || "");
-          const items = Array.isArray(json) ? json : (json["@graph"] ?? [json]);
-          for (const item of items) {
-            if (item["@type"] === "Product") {
-              const offer = Array.isArray(item.offers)
-                ? item.offers[0]
-                : item.offers;
-              const price = offer?.price ?? offer?.lowPrice;
-              if (price) {
-                const img = Array.isArray(item.image)
-                  ? item.image[0]
-                  : item.image;
-                return {
-                  name: item.name,
-                  priceRaw: String(price),
-                  image: img ?? null,
-                };
-              }
-            }
+          const found = findOffer(JSON.parse(s.textContent || ""));
+          if (found) {
+            if (!found.name) found.name = document.title;
+            return found;
           }
         } catch {
           /* JSON non valido, passa al prossimo */
