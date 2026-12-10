@@ -1,5 +1,7 @@
 import puppeteer from "puppeteer";
 
+(globalThis as any).__name = (fn: any) => fn;
+
 export interface ScrapedProduct {
   name: string;
   price: number;
@@ -38,6 +40,10 @@ export const scrapeProduct = async (url: string): Promise<ScrapedProduct> => {
     );
     await page.setExtraHTTPHeaders({
       "Accept-Language": "it-IT,it;q=0.9,en;q=0.8",
+    });
+
+    await page.evaluateOnNewDocument(() => {
+      (window as any).__name = (fn: any) => fn;
     });
 
     await page.goto(url, { waitUntil: "domcontentloaded", timeout: 30000 });
