@@ -32,10 +32,8 @@ export const checkPrices = async (): Promise<void> => {
         );
 
         const [alerts] = await pool.query(
-          `SELECT a.id, a.target_price, u.email
-           FROM alerts a
-           JOIN users u ON a.user_id = u.id
-           WHERE a.product_id = ? AND a.triggered = FALSE AND a.target_price >= ?`,
+          `SELECT id, target_price FROM alerts
+   WHERE product_id = ? AND triggered = FALSE AND target_price >= ?`,
           [product.id, scraped.price],
         );
 
