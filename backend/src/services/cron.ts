@@ -40,7 +40,7 @@ export const checkPrices = async (): Promise<void> => {
         for (const alert of alerts as any[]) {
           try {
             await sendPriceAlert(
-              alert.email,
+              process.env.NOTIFY_EMAIL ?? process.env.MAIL_USER!,
               product.name,
               scraped.price,
               Number(alert.target_price),
