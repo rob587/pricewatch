@@ -4,12 +4,14 @@ import {
   getProducts,
   getProductHistory,
   deleteProduct,
+  refreshOne,
 } from "../controllers/productController";
 
 const router = Router();
 
 router.get("/", getProducts);
 router.post("/", addProduct);
+router.post("/:id/refresh", refreshOne);
 router.get("/:id/history", getProductHistory);
 router.delete("/:id", deleteProduct);
 

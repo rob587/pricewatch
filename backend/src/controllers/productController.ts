@@ -1,6 +1,7 @@
 import { Request, Response } from "express";
 import pool from "../db/connection";
 import { scrapeProduct } from "../services/scraper";
+import { refreshProduct } from "../services/refresh";
 
 export const addProduct = async (
   req: Request,
@@ -72,6 +73,30 @@ export const getProductHistory = async (
   } catch (err) {
     console.error(err);
     res.status(500).json({ message: "Errore del server" });
+  }
+};
+
+export const refreshOne = async (
+  req: Request,
+  res: Response,
+): Promise<void> => {
+  try {
+    const [rows] = await pool.query(
+      "SELECT id, url, name FROM products WHERE id = ?",
+      [req.params.id],
+    );
+    const product = (rows as any[])[0];
+
+    if (!product) {
+      res.status(404).json({ message: "Prodotto non trovato" });
+      return;
+    }
+
+    const result = await refreshProduct(product);
+    res.json(result);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: "Impossibile aggiornare il prezzo" });
   }
 };
 
