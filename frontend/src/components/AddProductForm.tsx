@@ -4,7 +4,7 @@ import { addProduct } from "../api/client";
 import type { Product } from "../types";
 
 interface Props {
-  onAdded: (product: Product) => void;
+  onAdded: () => void;
 }
 
 export default function AddProductForm({ onAdded }: Props) {
@@ -21,9 +21,10 @@ export default function AddProductForm({ onAdded }: Props) {
 
     try {
       const product = await addProduct(url.trim());
-      onAdded(product);
+      onAdded();
       setUrl("");
-    } catch {
+    } catch (err) {
+      console.error("ERRORE FORM:", err);
       setError(
         "Impossibile leggere il prezzo da questo URL. Prova con un altro prodotto.",
       );

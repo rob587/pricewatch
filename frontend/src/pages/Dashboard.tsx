@@ -1,59 +1,48 @@
-import { useState } from "react";
-import { Plus } from "lucide-react";
-import { addProduct } from "../api/client";
+import { useEffect, useState } from "react";
+import { getProducts } from "../api/client";
 import type { Product } from "../types";
+import AddProductForm from "../components/AddProductForm";
+import ProductCard from "../components/ProductCard";
+import Spinner from "../components/Spinner";
 
-interface Props {
-  onAdded: (product: Product) => void;
-}
-
-export default function AddProductForm({ onAdded }: Props) {
-  const [url, setUrl] = useState("");
-  const [loading, setLoading] = useState(false);
+export default function Dashboard() {
+  const [products, setProducts] = useState<Product[]>([]);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!url.trim()) return;
+  useEffect(() => {
+    getProducts()
+      .then(setProducts)
+      .catch(() =>
+        setError("Impossibile caricare i prodotti. Il server è attivo?"),
+      )
+      .finally(() => setLoading(false));
+  }, []);
 
-    setLoading(true);
-    setError(null);
-
-    try {
-      const product = await addProduct(url.trim());
-      onAdded(product);
-      setUrl("");
-    } catch {
-      setError(
-        "Impossibile leggere il prezzo da questo URL. Prova con un altro prodotto.",
-      );
-    } finally {
-      setLoading(false);
-    }
+  const handleAdded = () => {
+    getProducts().then(setProducts);
   };
 
   return (
-    <form onSubmit={handleSubmit} className="mb-6">
-      <div className="flex gap-2.5">
-        <input
-          type="url"
-          value={url}
-          onChange={(e) => setUrl(e.target.value)}
-          placeholder="Incolla l'URL di un prodotto..."
-          disabled={loading}
-          required
-          className="flex-1 rounded-lg border border-slate-800 bg-slate-900 px-3.5 py-2.5 text-sm outline-none focus:border-emerald-400 disabled:opacity-50"
-        />
-        <button
-          type="submit"
-          disabled={loading}
-          className="flex items-center gap-1.5 rounded-lg bg-emerald-400 px-4 py-2.5 text-sm font-semibold text-slate-950 transition hover:bg-emerald-300 disabled:cursor-not-allowed disabled:opacity-50"
-        >
-          <Plus size={16} />
-          {loading ? "Leggo il prezzo..." : "Aggiungi"}
-        </button>
+    <div>
+      <h1 className="mb-4 text-2xl font-bold">I tuoi prodotti</h1>
+
+      <AddProductForm onAdded={handleAdded} />
+
+      {loading && <Spinner label="Carico i prodotti..." />}
+      {error && <p className="text-red-400">{error}</p>}
+
+      {!loading && !error && products.length === 0 && (
+        <p className="py-10 text-center text-slate-400">
+          Nessun prodotto ancora. Incolla un URL qui sopra per iniziare.
+        </p>
+      )}
+
+      <div className="grid grid-cols-[repeat(auto-fill,minmax(240px,1fr))] gap-4">
+        {products.map((p) => (
+          <ProductCard key={p.id} product={p} />
+        ))}
       </div>
-      {error && <p className="mt-2 text-sm text-red-400">{error}</p>}
-    </form>
+    </div>
   );
 }
