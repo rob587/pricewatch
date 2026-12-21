@@ -1,5 +1,5 @@
 import axios from "axios";
-import type { Product, PricePoint, Alert } from "../types";
+import type { Product, PricePoint, Alert, ProductStats } from "../types";
 
 const api = axios.create({
   baseURL: import.meta.env.VITE_API_URL,
@@ -31,3 +31,6 @@ export const refreshProduct = (id: number) =>
   api
     .post<{ price: number; triggeredAlerts: number }>(`/products/${id}/refresh`)
     .then((r) => r.data);
+
+export const getProductStats = (id: number) =>
+  api.get<ProductStats>(`/products/${id}/stats`).then((r) => r.data);

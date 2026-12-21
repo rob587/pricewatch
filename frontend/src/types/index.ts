@@ -24,3 +24,11 @@ export interface Alert {
   product_name?: string;
   current_price?: string | null;
 }
+
+export interface ProductStats {
+  min_price: string | null;
+  max_price: string | null;
+  avg_price: string | null;
+  samples: number;
+  first_price: string | null;
+}
