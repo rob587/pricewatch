@@ -26,3 +26,8 @@ export const createAlert = (product_id: number, target_price: number) =>
 
 export const deleteAlert = (id: number) =>
   api.delete(`/alerts/${id}`).then((r) => r.data);
+
+export const refreshProduct = (id: number) =>
+  api
+    .post<{ price: number; triggeredAlerts: number }>(`/products/${id}/refresh`)
+    .then((r) => r.data);
