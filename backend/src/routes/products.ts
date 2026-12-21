@@ -1,5 +1,6 @@
 import { Router } from "express";
 import {
+  getProductStats,
   addProduct,
   getProducts,
   getProductHistory,
@@ -10,6 +11,7 @@ import {
 const router = Router();
 
 router.get("/", getProducts);
+router.get("/:id/stats", getProductStats);
 router.post("/", addProduct);
 router.post("/:id/refresh", refreshOne);
 router.get("/:id/history", getProductHistory);

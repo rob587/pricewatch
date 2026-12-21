@@ -120,3 +120,41 @@ export const deleteProduct = async (
     res.status(500).json({ message: "Errore del server" });
   }
 };
+
+export const getProductStats = async (
+  req: Request,
+  res: Response,
+): Promise<void> => {
+  try {
+    const [rows] = await pool.query(
+      `SELECT
+         MIN(price) AS min_price,
+         MAX(price) AS max_price,
+         AVG(price) AS avg_price,
+         COUNT(*)   AS samples
+       FROM price_history
+       WHERE product_id = ?`,
+      [req.params.id],
+    );
+
+    const [firstRows] = await pool.query(
+      `SELECT price FROM price_history
+       WHERE product_id = ? ORDER BY checked_at ASC LIMIT 1`,
+      [req.params.id],
+    );
+
+    const stats = (rows as any[])[0];
+    const first = (firstRows as any[])[0];
+
+    res.json({
+      min_price: stats.min_price,
+      max_price: stats.max_price,
+      avg_price: stats.avg_price,
+      samples: stats.samples,
+      first_price: first ? first.price : null,
+    });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: "Errore del server" });
+  }
+};
