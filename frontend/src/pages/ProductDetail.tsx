@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { ArrowLeft, ExternalLink, Trash2 } from "lucide-react";
+import { ArrowLeft, ExternalLink, Trash2, RefreshCw } from "lucide-react";
 import {
   getProducts,
   getProductHistory,
   getAlerts,
   deleteProduct,
   deleteAlert,
+  refreshProduct,
 } from "../api/client";
 import type { Product, PricePoint, Alert } from "../types";
 import { formatPrice, formatDate } from "../utils/format";
@@ -23,6 +24,7 @@ export default function ProductDetail() {
   const [product, setProduct] = useState<Product | null>(null);
   const [history, setHistory] = useState<PricePoint[]>([]);
   const [alerts, setAlerts] = useState<Alert[]>([]);
+  const [refreshing, setRefreshing] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -31,21 +33,39 @@ export default function ProductDetail() {
     setAlerts(all.filter((a) => a.product_id === productId));
   }, [productId]);
 
+  const loadAll = useCallback(async () => {
+    const [products, hist, allAlerts] = await Promise.all([
+      getProducts(),
+      getProductHistory(productId),
+      getAlerts(),
+    ]);
+    const found = products.find((p) => p.id === productId) ?? null;
+    if (!found) {
+      setError("Prodotto non trovato");
+      return;
+    }
+    setProduct(found);
+    setHistory(hist);
+    setAlerts(allAlerts.filter((a) => a.product_id === productId));
+  }, [productId]);
+
   useEffect(() => {
-    Promise.all([getProducts(), getProductHistory(productId), getAlerts()])
-      .then(([products, hist, allAlerts]) => {
-        const found = products.find((p) => p.id === productId) ?? null;
-        if (!found) {
-          setError("Prodotto non trovato");
-          return;
-        }
-        setProduct(found);
-        setHistory(hist);
-        setAlerts(allAlerts.filter((a) => a.product_id === productId));
-      })
+    loadAll()
       .catch(() => setError("Errore nel caricamento"))
       .finally(() => setLoading(false));
-  }, [productId]);
+  }, [loadAll]);
+
+  const handleRefresh = async () => {
+    setRefreshing(true);
+    try {
+      await refreshProduct(productId);
+      await loadAll();
+    } catch {
+      alert("Impossibile aggiornare il prezzo. Riprova tra poco.");
+    } finally {
+      setRefreshing(false);
+    }
+  };
 
   const handleDeleteProduct = async () => {
     if (!confirm("Eliminare questo prodotto e tutto il suo storico?")) return;
@@ -98,6 +118,17 @@ export default function ProductDetail() {
             >
               <ExternalLink size={14} /> Vai al negozio
             </a>
+            <button
+              onClick={handleRefresh}
+              disabled={refreshing}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-400 px-3 py-1.5 text-sm font-semibold text-slate-950 hover:bg-emerald-300 disabled:opacity-50"
+            >
+              <RefreshCw
+                size={14}
+                className={refreshing ? "animate-spin" : ""}
+              />
+              {refreshing ? "Controllo..." : "Controlla ora"}
+            </button>
             <button
               onClick={handleDeleteProduct}
               className="inline-flex items-center gap-1.5 rounded-lg border border-red-400 px-3 py-1.5 text-sm text-red-400 hover:bg-red-400/10"
