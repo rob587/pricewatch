@@ -9,6 +9,9 @@ import {
   deleteAlert,
   refreshProduct,
 } from "../api/client";
+import { getProductStats } from "../api/client";
+import type { ProductStats } from "../types";
+import StatsPanel from "../components/StatsPanel";
 import type { Product, PricePoint, Alert } from "../types";
 import { formatPrice, formatDate } from "../utils/format";
 import PriceChart from "../components/PriceChart";
@@ -24,6 +27,7 @@ export default function ProductDetail() {
   const [product, setProduct] = useState<Product | null>(null);
   const [history, setHistory] = useState<PricePoint[]>([]);
   const [alerts, setAlerts] = useState<Alert[]>([]);
+  const [stats, setStats] = useState<ProductStats | null>(null);
   const [refreshing, setRefreshing] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -34,10 +38,11 @@ export default function ProductDetail() {
   }, [productId]);
 
   const loadAll = useCallback(async () => {
-    const [products, hist, allAlerts] = await Promise.all([
+    const [products, hist, allAlerts, st] = await Promise.all([
       getProducts(),
       getProductHistory(productId),
       getAlerts(),
+      getProductStats(productId),
     ]);
     const found = products.find((p) => p.id === productId) ?? null;
     if (!found) {
@@ -47,6 +52,7 @@ export default function ProductDetail() {
     setProduct(found);
     setHistory(hist);
     setAlerts(allAlerts.filter((a) => a.product_id === productId));
+    setStats(st);
   }, [productId]);
 
   useEffect(() => {
@@ -138,6 +144,12 @@ export default function ProductDetail() {
           </div>
         </div>
       </div>
+
+      {stats && (
+        <section className="mb-8">
+          <StatsPanel stats={stats} currentPrice={product.current_price} />
+        </section>
+      )}
 
       <section className="mb-8">
         <h2 className="mb-3 text-lg font-semibold">Storico prezzi</h2>
