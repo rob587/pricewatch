@@ -2,6 +2,7 @@ import { Request, Response } from "express";
 import pool from "../db/connection";
 import { scrapeProduct } from "../services/scraper";
 import { refreshProduct } from "../services/refresh";
+import { getVerdict } from "../services/advisor";
 
 export const addProduct = async (
   req: Request,
@@ -156,5 +157,18 @@ export const getProductStats = async (
   } catch (err) {
     console.error(err);
     res.status(500).json({ message: "Errore del server" });
+  }
+};
+
+export const getProductVerdict = async (
+  req: Request,
+  res: Response,
+): Promise<void> => {
+  try {
+    const verdict = await getVerdict(Number(req.params.id));
+    res.json(verdict);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: "Impossibile generare il verdetto" });
   }
 };

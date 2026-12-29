@@ -32,3 +32,8 @@ export interface ProductStats {
   samples: number;
   first_price: string | null;
 }
+
+export interface Verdict {
+  verdict: "buy" | "wait" | "neutral";
+  summary: string;
+}

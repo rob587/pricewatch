@@ -6,6 +6,7 @@ import {
   getProductHistory,
   deleteProduct,
   refreshOne,
+  getProductVerdict,
 } from "../controllers/productController";
 
 const router = Router();
@@ -16,5 +17,6 @@ router.post("/", addProduct);
 router.post("/:id/refresh", refreshOne);
 router.get("/:id/history", getProductHistory);
 router.delete("/:id", deleteProduct);
+router.get("/:id/verdict", getProductVerdict);
 
 export default router;
